@@ -1,0 +1,63 @@
+# CPU Float32 hashes from Transformers 4.44.2 + PyTorch 2.4.1+cu121, four threads.
+# See validation/blas/encoder/fixtures.jl and validation/protbert/optimization/length_reference.py.
+[prot_bert]
+oracle_sha256 = "5a18b80d60b261359d5b47046681774ba6ef1a6e462fbe5bfb70322998bbf337"
+revision = "7a894481acdc12202f0a415dd567f6cfdb698908"
+
+    [prot_bert.probes.1ubq]
+    attention_1 = "b2b75fb9d3d03655dfd640ca686c2d97cbb42eed8fa7f09c18ec245d150794d2"
+    attention_30 = "0edba26b488e46afa957a205165e64df6d8ddf8529c6920c9a99920addea4363"
+    hidden_0 = "b0e8f87c42f2f3cdd3ceb61293a2eeac29e5da6103fdb66f69734973bac7b2fe"
+    hidden_1 = "98c46ea264237dab53366d4fc0d90b0197550024307bfa88809ffabaf618af8d"
+    hidden_30 = "b11c6a3d9beba3544c336d02a38c18c934b4cd5ca0db5178bf538486e46591c2"
+    logits = "d3ac56a4678db31e803bc853995dd9ee057519d3456c5a44481de4c607ef3337"
+    sequences = ["MQIFVKTLTGKTITLEVEPSDTIENVKAKIQDKEGIPPDQQRLIFAGKQLEDGRTLSDYNIQKESTLHLVLRLRGG"]
+
+    [prot_bert.probes.1vii]
+    attention_1 = "b8e447c2971552f0ba53e18cae9c8649b57c73ce9a0f04246c90036a533a32d3"
+    attention_30 = "156483c112510fc99f9d1cd09638e6b64bff9708ef882f9e543462b53bd9c4c9"
+    hidden_0 = "f39da8e40700b805c26fd08cb34583a8541946f2d623f172c1a508499aa30da1"
+    hidden_1 = "e88abae01ecb6f9331285ecba706899eacf465683af481865a22ceeeba0f0595"
+    hidden_30 = "8464199ccd526cf2a1d86ee431ac43f068d7f7bfd51377c86f8b994473c38cb4"
+    logits = "a3d3004f9e514ba6985b08f3354f06bbf8d026bcab0a86cea34053380a19eceb"
+    sequences = ["MLSDEDFKAVFGMTRSAFANLPLWKQQNLKKEKGLF"]
+
+    [prot_bert.probes.tokens17]
+    attention_1 = "9600a6abb5a1040a65925a811edfeb53976d28371cf31f4aa3a7ec21035986e6"
+    attention_30 = "37ff213bcbe379de7e6b94f5a05ccdf767d8ac13b3b2ee482b91c03ea2f91949"
+    hidden_0 = "1937a4c46f95adf9a4421899dcece59aa95c6027ee9ebc2ca745bca66a531ffc"
+    hidden_1 = "c765c014eb52b8b4a34394dc73167437310e89d0c530b050aecb22dce2cb9a64"
+    hidden_30 = "e9ed5952424c80d6e628d53a0654ed05480294f6542df44b2b710948b8925108"
+    logits = "d87eb46978c5afb69e622450a14991f0e5fe9982bd8b6aef09d58b4a5dfc8635"
+    sequences = ["LQSCEMRGNYPATID", "LQSCEMRG"]
+
+[prot_bert_bfd]
+oracle_sha256 = "ff3a9be34daa51d10103d9d1676a760823419aa4a423f0a80c9a1c126c6be195"
+revision = "6c5c8a55a52ff08a664dfd584aa1773f125a0487"
+
+    [prot_bert_bfd.probes.1ubq]
+    attention_1 = "bc058a8ca3438bb3463776c999814928937daf1ef0c383dc8705506aa6ba422d"
+    attention_30 = "eeb780a9ab67c0d4f6c907c982a8084dc4b1595fc03336c5797507c2d8558acb"
+    hidden_0 = "0eef198b161056750e322082638e2353d491ab6fa07dba3879f3bd4952b52d6c"
+    hidden_1 = "1ac1110e88a8f69e9db4a4f096c398decb85864df8bb300ea3edcd96f0f334bc"
+    hidden_30 = "5ea19d37966e4eb77e856bba5059288dabb66e4db3c984be9825221e549ec96b"
+    logits = "fd3f4f33fef2f88daa18f80f814fe18bf6b199b6b346df6313c3cfaa2122cb92"
+    sequences = ["MQIFVKTLTGKTITLEVEPSDTIENVKAKIQDKEGIPPDQQRLIFAGKQLEDGRTLSDYNIQKESTLHLVLRLRGG"]
+
+    [prot_bert_bfd.probes.1vii]
+    attention_1 = "9572952366f5415d41c74b6058cde205405e5d459977f9bd0010360522005e84"
+    attention_30 = "82b6775f9f9343098b6a3a46498df376eee590448e73a58683f1031b4c92b85c"
+    hidden_0 = "854bf25c12bcbb6d60f49687624258e95c312a14d93f4ea4bdbcc3ac4516ef47"
+    hidden_1 = "ddf0e479355e2d7f3b35916c1dcd90dec1d34cdd9404412ec100fb675a132c0f"
+    hidden_30 = "418f4f3e53a21dc39f71149b3f127e0edd7a63099a52628a328bfd2dda107ac3"
+    logits = "f07bd85738cd60afa2a29ab1e1fb6fc041ce09ddcac76f56b211639ecf9c6e3d"
+    sequences = ["MLSDEDFKAVFGMTRSAFANLPLWKQQNLKKEKGLF"]
+
+    [prot_bert_bfd.probes.tokens17]
+    attention_1 = "29902a068c7a3fd901eb0aa568bec5db00ba115b4b04e4f6879e6441adc7a4cc"
+    attention_30 = "fdeed279d3fa806f6a95a6a848ccd65510584ba9f3f54fc69dbab43ee27051b0"
+    hidden_0 = "2ab23533c52254b7032cf46735d1af0cffd886c50c6db86ac531f21d7ddfb009"
+    hidden_1 = "15ab8e11b9922820b08d25c7e8269c74bfbc0ed3d993958a3c3311ee0a59ad30"
+    hidden_30 = "56c40e605228124b2ac40ab050d5b6cccfbbb17d724c71813ce9b2b742c4bf8b"
+    logits = "d4aff668586557c9a9506b4f81e850456712599c40cfda93762e04aa7ce1ccc6"
+    sequences = ["LQSCEMRGNYPATID", "LQSCEMRG"]

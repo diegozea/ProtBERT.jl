@@ -1,0 +1,19 @@
+* text=auto
+.gitattributes text eol=lf
+.gitignore text eol=lf
+LICENSE text eol=lf
+*.cff text eol=lf
+*.txt text eol=lf
+*.jl text eol=lf
+*.md text eol=lf
+*.toml text eol=lf
+*.yml text eol=lf
+*.bib text eol=lf
+*.tsv text eol=lf
+
+# Unused tensors have an empty final field. Its tab is part of the table.
+data/*.tsv whitespace=-blank-at-eol
+
+# Preserve the original bytes of reference data and upstream licenses.
+LICENSES/*.txt -text
+test/fixtures/** -text

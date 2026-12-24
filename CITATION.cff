@@ -1,0 +1,38 @@
+cff-version: 1.2.0
+type: software
+title: ProtBERT.jl
+version: "0.1.0-DEV"
+message: >-
+  Please cite this Julia software and the ProtTrans paper for the original
+  ProtBERT models.
+authors:
+  - family-names: Zea
+    given-names: Diego Javier
+    orcid: "https://orcid.org/0000-0002-4254-9320"
+  - name: ProtBERT.jl contributors
+# This license covers the new Julia work. See THIRD_PARTY_NOTICES.md for model terms.
+license: MIT
+references:
+  - type: article
+    title: "ProtTrans: Toward Understanding the Language of Life Through Self-Supervised Learning"
+    authors:
+      - {family-names: Elnaggar, given-names: Ahmed}
+      - {family-names: Heinzinger, given-names: Michael}
+      - {family-names: Dallago, given-names: Christian}
+      - {family-names: Rehawi, given-names: Ghalia}
+      - {family-names: Wang, given-names: Yu}
+      - {family-names: Jones, given-names: Llion}
+      - {family-names: Gibbs, given-names: Tom}
+      - {family-names: Feher, given-names: Tamas}
+      - {family-names: Angerer, given-names: Christoph}
+      - {family-names: Steinegger, given-names: Martin}
+      - {family-names: Bhowmik, given-names: Debsindhu}
+      - {family-names: Rost, given-names: Burkhard}
+    journal: IEEE Transactions on Pattern Analysis and Machine Intelligence
+    year: 2022
+    month: 10
+    volume: 44
+    issue: 10
+    start: 7112
+    end: 7127
+    doi: 10.1109/TPAMI.2021.3095381

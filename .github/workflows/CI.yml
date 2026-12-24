@@ -1,0 +1,159 @@
+name: CI
+on:
+  push:
+    branches: [main, master]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    name: Julia ${{ matrix.julia }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        julia: ['1']
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        include:
+          - julia: '1.10'
+            os: ubuntu-latest
+    env:
+      JULIA_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+      OMP_NUM_THREADS: '2'
+      HF_HUB_OFFLINE: '1'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: julia-actions/setup-julia@v3
+        with:
+          version: ${{ matrix.julia }}
+      - uses: julia-actions/cache@v3
+        with:
+          delete-old-caches: false
+      - uses: julia-actions/julia-runtest@v1
+        with:
+          coverage: 'true'
+      - uses: julia-actions/julia-processcoverage@v1
+        with:
+          directories: src,ext
+      - uses: actions/upload-artifact@v7
+        with:
+          name: coverage-${{ matrix.os }}-${{ matrix.julia }}
+          path: lcov.info
+          if-no-files-found: error
+      - uses: codecov/codecov-action@v7
+        if: vars.CODECOV == 'true'
+        with:
+          files: lcov.info
+          flags: ${{ matrix.os }}-${{ matrix.julia }}
+          token: ${{ secrets.CODECOV_TOKEN }}
+          fail_ci_if_error: false
+
+  format:
+    name: Formatting and citation
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: julia-actions/setup-julia@v3
+        with:
+          version: '1.12'
+      - uses: julia-actions/cache@v3
+        with:
+          delete-old-caches: false
+      - name: Check style without rewriting files
+        shell: julia --startup-file=no --color=yes {0}
+        run: |
+          using Pkg
+          Pkg.activate(; temp=true)
+          Pkg.add(PackageSpec(name="JuliaFormatter", version=v"2.14.12"))
+          using JuliaFormatter
+          format("."; overwrite=false, verbose=true) || error("Run JuliaFormatter before committing")
+      - name: Validate GitHub citation
+        shell: julia --startup-file=no --color=yes {0}
+        run: |
+          using Pkg, Downloads, TOML
+          Pkg.activate(; temp=true)
+          Pkg.add(["JSONSchema", "YAML"])
+          using JSONSchema, YAML
+          file = Downloads.download("https://citation-file-format.github.io/1.2.0/schema.json")
+          citation = YAML.load_file("CITATION.cff")
+          problem = JSONSchema.validate(Schema(read(file, String)), citation)
+          isnothing(problem) || error(problem)
+          project = TOML.parsefile("Project.toml")
+          @assert citation["title"] == project["name"] * ".jl"
+          @assert citation["version"] == project["version"]
+
+  benchmark:
+    name: CPU benchmarks
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      JULIA_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+      OMP_NUM_THREADS: '2'
+      HF_HUB_OFFLINE: '1'
+    steps:
+      - uses: MilesCranmer/AirspeedVelocity.jl@action-v1
+        with:
+          julia-version: '1.12'
+          script: benchmark/ci.jl
+          extra-pkgs: LuxCore
+          rev: ${{ github.event.pull_request.base.sha }},${{ github.event.pull_request.head.sha }}
+          job-summary: 'true'
+
+  docs:
+    name: Documentation
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      HF_HUB_OFFLINE: '1'
+      JULIA_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    permissions:
+      contents: write
+      statuses: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: julia-actions/setup-julia@v3
+        with:
+          version: '1.12'
+      - uses: julia-actions/cache@v3
+        with:
+          delete-old-caches: false
+      - name: Install docs dependencies and run doctests
+        shell: julia --project=docs --startup-file=no --color=yes {0}
+        run: |
+          using Pkg
+          Pkg.develop(PackageSpec(path=pwd()))
+          Pkg.instantiate()
+          using Documenter, ProtBERT
+          DocMeta.setdocmeta!(ProtBERT, :DocTestSetup, :(using ProtBERT); recursive=true)
+          doctest(ProtBERT)
+      - name: Build without deployment
+        if: github.event_name != 'push' || vars.DOCUMENTER_DEPLOY != 'true'
+        run: julia --project=docs --startup-file=no --color=yes docs/make.jl
+      - uses: julia-actions/julia-docdeploy@v1
+        if: github.event_name == 'push' && vars.DOCUMENTER_DEPLOY == 'true'
+        with:
+          install-package: false
+        env:
+          DOCUMENTER_DEVBRANCH: ${{ github.event.repository.default_branch }}
+          DOCUMENTER_DEPLOY: 'true'
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

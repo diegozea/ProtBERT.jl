@@ -1,0 +1,14 @@
+[deps]
+Lux = "b2108857-7c20-44ae-9111-449ecde12c47"
+Markdown = "d6f4376e-aef5-505a-96c1-9c027394607a"
+Optimisers = "3bd65402-5787-11e9-1adc-39752487f4e2"
+ProtBERT = "021a3e93-5e77-4f3e-91f4-b981179b2994"
+Zygote = "e88e6eb3-aa80-5325-afca-941959d7151f"
+
+[compat]
+Lux = "1.33"
+Markdown = "1"
+Optimisers = "0.4"
+ProtBERT = "0.1"
+Zygote = "0.7"
+julia = "1.12"

@@ -1,0 +1,21 @@
+# Local Julia environments and generated output
+/Manifest*.toml
+/LocalPreferences.toml
+/docs/Manifest*.toml
+/docs/build/
+/docs/src/index.md
+/docs/src/developer.md
+/docs/src/sources/
+/benchmark/Manifest*.toml
+/benchmark/tune.json
+/test/Manifest*.toml
+/test/integration/Manifest*.toml
+*.jl.cov
+*.jl.*.cov
+*.jl.*.mem
+/lcov.info
+
+# Keep large user-supplied weights and local training outputs out of the source tree.
+*.jld2
+*.pkl
+pytorch_model.bin

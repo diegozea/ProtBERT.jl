@@ -1,0 +1,21 @@
+[deps]
+BenchmarkTools = "6e4b80f9-dd63-53aa-95a3-0cdb28fa8baf"
+CUDA = "052768ef-5323-5732-b1bb-66c8b64840ba"
+LinearAlgebra = "37e2e46d-f89d-539d-b4ee-838fcccc9c8e"
+LuxCore = "bb33d45b-7691-41d6-9220-0943567d0623"
+Printf = "de0858da-6303-5e67-8744-51eddeeeb8d7"
+ProtBERT = "021a3e93-5e77-4f3e-91f4-b981179b2994"
+Random = "9a3f8284-a2c9-5f02-9a11-845980a1fd5c"
+
+[sources]
+ProtBERT = {path = ".."}
+
+[compat]
+BenchmarkTools = "1"
+CUDA = "5, 6"
+LinearAlgebra = "1"
+LuxCore = "1"
+Printf = "1"
+ProtBERT = "0.1"
+Random = "1"
+julia = "1.12"

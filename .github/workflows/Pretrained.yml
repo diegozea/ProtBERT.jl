@@ -1,0 +1,65 @@
+name: Pretrained checks
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 4 * * 1'
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  numerical:
+    strategy:
+      fail-fast: false
+      matrix:
+        # Optional dedicated runners are restricted to the default branch.
+        profile: ${{ fromJSON(github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && vars.NUMERICAL_PROFILES || '["cpu"]') }}
+    name: Original weights on ${{ matrix.profile }}
+    runs-on: ${{ startsWith(matrix.profile, 'gpu') && 'cuda-reference' || matrix.profile == 'mkl' && 'mkl-reference' || 'ubuntu-latest' }}
+    timeout-minutes: 100
+    env:
+      PROFILE: ${{ matrix.profile }}
+      JULIA_TEST_COVERAGE: 'true'
+      JULIA_PKG_PRECOMPILE_AUTO: '0'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: julia-actions/setup-julia@v3
+        with:
+          version: ${{ matrix.profile == 'gpu-reference' && '1.12.7' || '1.12' }}
+      - name: Check original weights and offline Lux updates
+        env:
+          PROTBERT_CACHE: ${{ runner.temp }}/hub
+        run: julia --startup-file=no --color=yes test/integration/run.jl "$PROFILE"
+      - uses: julia-actions/julia-processcoverage@v1
+        with:
+          directories: src,ext
+      - uses: actions/upload-artifact@v7
+        with:
+          name: coverage-pretrained-${{ matrix.profile }}
+          path: lcov.info
+          if-no-files-found: error
+      - name: Time both cached checkpoints
+        if: matrix.profile == 'cpu'
+        shell: bash
+        env:
+          PROTBERT_CACHE: ${{ runner.temp }}/hub
+          HF_HUB_OFFLINE: '1'
+          JULIA_NUM_THREADS: '4'
+          OPENBLAS_NUM_THREADS: '4'
+          OMP_NUM_THREADS: '4'
+        run: |
+          julia --project=benchmark --startup-file=no -e 'using Pkg; Pkg.instantiate()'
+          for model in prot_bert_bfd prot_bert; do
+            julia --project=benchmark --startup-file=no benchmark/inference.jl cpu "$model" | tee -a timings.txt
+          done
+          echo '### CPU inference on the original checkpoints' >> "$GITHUB_STEP_SUMMARY"
+          echo >> "$GITHUB_STEP_SUMMARY"
+          sed -n '/ cpu L=/s/^/    /p' timings.txt >> "$GITHUB_STEP_SUMMARY"

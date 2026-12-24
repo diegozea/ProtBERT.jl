@@ -1,0 +1,112 @@
+[source]
+repository = "https://github.com/agemagician/ProtTrans"
+revision = "27c02f07e65feff8a3e7875f52b8b51225eb3c1c"
+code_license_path = "LICENSE"
+code_license_sha256 = "224c971d8d2e56f13fb27b0c2c2d231fd4019cbf0d76f11bdd29c56e560b1472"
+model_license_declaration_path = "README.md"
+readme_sha256 = "fe41fd2b0610db66c70e8acad880f30b28f475b95fdc69ce4fa3b6d5f6f5fa83"
+model_license = "AFL-3.0"
+publication = "https://doi.org/10.1109/TPAMI.2021.3095381"
+
+[model_license_text]
+repository = "https://github.com/spdx/license-list-data"
+revision = "8a04f0303d95c4f932210b118588c662665bd383"
+path = "text/AFL-3.0.txt"
+sha256 = "de0612c5780d0d21f9982d2cadfd715d2d3b7a0dfeb532a5023d42a1d4fdce5c"
+
+[numerical_reference]
+repository = "https://github.com/pytorch/pytorch"
+revision = "38b96d3399a695e704ed39b60dac733c3fbf20e2"
+version = "2.4.1"
+used_by = ["src/cpu_math.jl", "ext/ProtBERTMKLExt.jl"]
+license_path = "LICENSE"
+license_sha256 = "d63aaf3622186b2a761832a5704edeef1f25d08f5b9c50ac4e435befc8e348a8"
+paths = ["aten/src/ATen/native/cpu/moments_utils.h", "aten/src/ATen/native/cpu/layer_norm_kernel.cpp", "aten/src/ATen/native/cpu/Activation.cpp", "aten/src/ATen/native/cpu/SoftMaxKernel.cpp", "aten/src/ATen/cpu/vec/functional_base.h"]
+
+[transformers_reference]
+repository = "https://github.com/huggingface/transformers"
+revision = "174890280b340b89c5bfa092f6b4fb0e2dc2d7fc"
+release = "4.44.2"
+paths = ["src/transformers/models/bert/modeling_bert.py", "src/transformers/models/bert/tokenization_bert.py", "src/transformers/models/bert/configuration_bert.py"]
+license = "Apache-2.0"
+license_source = "transformers-4.44.2.dist-info/LICENSE"
+license_sha256 = "77fd4710def9ec3c0f6225800e0235f15a425abd4a8b03559127fcd782612049"
+
+[onednn_backend]
+license = "Apache-2.0"
+repository = "https://github.com/oneapi-src/OneDNN"
+revision = "66f0cb9eb66affd2da3bf5f8d897376f04aae6af"
+jll = "oneDNN_jll 3.5.3+0"
+license_source = "share/licenses/oneDNN/LICENSE in the artifact"
+license_sha256 = "9dad27256276bb4fce6725c162ef619b5aa2e8abc8f341a4dab0b870aad55664"
+used_by = "src/cpu_math.jl"
+
+[sleef_backend]
+license = "BSL-1.0"
+repository = "https://github.com/shibatch/sleef"
+revision = "906ca7512ee483296780a81a21b9ca715d40dfe1"
+jll = "SLEEF_jll 3.9.0+2"
+license_source = "share/licenses/SLEEF/LICENSE.txt in the artifact"
+license_sha256 = "c9bff75738922193e67fa726fa225535870d2aa1059f91452c411736284ad566"
+used_by = ["src/cpu_math.jl", "ext/ProtBERTMKLExt.jl"]
+
+[optional_mkl_backend]
+license = "Intel Simplified Software License (August 2021)"
+jll = "MKL_jll 2022.2.0+0"
+repository = "https://github.com/JuliaBinaryWrappers/MKL_jll.jl"
+tag = "MKL-v2022.2.0+0"
+artifact_tree_linux_x86_64 = "347e4bf25d69805922225ce6bf819ef0b8715426"
+artifact_sha256_linux_x86_64 = "478e5572bed6938a80e33d51dafc26bf81f2b91b18a58d61f85c52f1c85ff413"
+license_source = "share/licenses/MKL/license.txt in the artifact"
+license_sha256 = "d051d6aafdebe55fe18cfeb27576d64618b5d2d64da61b614f5acf3e4640800e"
+used_by = "ext/ProtBERTMKLExt.jl"
+
+[gpu_numerical_reference]
+repository = "https://github.com/pytorch/pytorch"
+revision = "38b96d3399a695e704ed39b60dac733c3fbf20e2"
+license = "PyTorch-BSD.txt"
+license_source_path = "LICENSE"
+license_sha256 = "d63aaf3622186b2a761832a5704edeef1f25d08f5b9c50ac4e435befc8e348a8"
+used_by = [
+    "src/accelerator_math.jl",
+    "src/model.jl",
+    "ext/ProtBERTCUDAExt/affine.jl",
+    "ext/ProtBERTCUDAExt/products.jl",
+    "ext/ProtBERTCUDAExt/workspace.jl",
+]
+[gpu_numerical_reference.sources_sha256]
+"aten/src/ATen/cuda/CUDABlas.cpp" = "7296295b1de4ab4cc36d3ee1235ca83fe7d979e7301d776d51812edaab208047"
+"aten/src/ATen/native/cuda/layer_norm_kernel.cu" = "a50a4ee61cb7539b9774294ed36fa2b7b7eb95634a4036a6e6506d6a5ea45ea5"
+"aten/src/ATen/native/cuda/PersistentSoftmax.cuh" = "12436933cae8c1e4096af342313070ce873eefad3d6a1637675ef780d1fdea1e"
+"aten/src/ATen/native/cuda/ActivationGeluKernel.cu" = "1a9977ab66af25d999c7ab54feb1afb1a44973ca9fce01b07707b117330bb5f8"
+
+[cuda_reference_test]
+license = "NVIDIA Software License Agreement and CUDA Supplement (October 8, 2021)"
+repository = "https://github.com/JuliaBinaryWrappers/CUDA_Compiler_jll.jl"
+tag = "CUDA_Compiler-v0.6.8+0"
+cuda_version = "12.1.105"
+application_source = "src/model.jl"
+toolkit_selection = "CUDA.jl in test/integration/run.jl"
+license_source_in_artifact = "share/licenses/CUDA_Compiler/LICENSE"
+license_sha256 = "b9ee12782ca117b887588d99ae1b8c24deb59105e05417fe28ffbd7a55896dd1"
+linux_x86_64_artifact_sha256 = "0bc39c0e3c927892194b6e0f87dd3e768772c41268df7bb27b18baf81d630d32"
+linux_x86_64_libdevice_sha256 = "5c9f80bf689d5d0e67dabf914a2a865a3d8b8c5ff86b86c46f63c3bb067ca523"
+
+[gradient_reference]
+repository = "https://github.com/pytorch/pytorch"
+revision = "38b96d3399a695e704ed39b60dac733c3fbf20e2"
+version = "2.4.1"
+license_path = "LICENSE"
+license_sha256 = "d63aaf3622186b2a761832a5704edeef1f25d08f5b9c50ac4e435befc8e348a8"
+used_by = ["src/training.jl", "src/gradients.jl", "ext/ProtBERTCUDAExt/gradients.jl", "ext/ProtBERTCUDAExt/reductions.jl"]
+[gradient_reference.sources_sha256]
+"aten/src/ATen/native/LossNLL.cpp" = "fe5d5996e6fee506cad9aea21c198233e32d5b57dde8eac56830c21f23801154"
+"aten/src/ATen/native/cpu/Activation.cpp" = "b6e71d9f168d2db589e2c6fa77b564e9c0970bb61cab5d66e33830fac815333c"
+"aten/src/ATen/native/cpu/SoftMaxKernel.cpp" = "ea0f6b935946681737fbfb5b336b98c7adf654387d3fe94d8bd14c0e02b971c6"
+"aten/src/ATen/native/cpu/SumKernel.cpp" = "6639e5b687c24fbda26f8e4e5d22fec6c54065a5ecbbc43273b12a00b509981e"
+"aten/src/ATen/native/cuda/Embedding.cu" = "064cf116ebbb27ea53819ac994c5fa0ec256b3d543593b8d2c2af0f2356b09be"
+"aten/src/ATen/native/cuda/EmbeddingBackwardKernel.cu" = "cc68798b1c82d585281c4f9cb1cf9978329dd20bfd5b8e58e9cde66083180dbd"
+"aten/src/ATen/native/cuda/Loss.cu" = "3a21fae00007c5bc83b81262f3f9eac514dd4c8198a1edb6eea019c8ee1f6968"
+"aten/src/ATen/native/cuda/Reduce.cuh" = "25302895fd460ee5aecdc897af3ce30c51465825195f2eefcb548c2803efaf0c"
+"aten/src/ATen/native/cuda/ReduceSumProdKernel.cu" = "48894f47129dcee3fbbe030b5aba60bad26d28fcb81f8b650efbf672f18bd24a"
+"aten/src/ATen/native/cuda/SoftMax.cu" = "9d7847957774e7275ebdf60ddd0306a30fe568f1f977c34b4bbd6fc3f3317255"
