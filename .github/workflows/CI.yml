@@ -44,6 +44,12 @@ jobs:
       - uses: julia-actions/julia-runtest@v1
         with:
           coverage: 'true'
+      - name: Test the optional MKL extension
+        if: matrix.os == 'ubuntu-latest' && matrix.julia == '1'
+        env:
+          JULIA_PKG_PRECOMPILE_AUTO: '0'
+          JULIA_TEST_COVERAGE: 'true'
+        run: julia --startup-file=no test/integration/run.jl mkl-test
       - uses: julia-actions/julia-processcoverage@v1
         with:
           directories: src,ext

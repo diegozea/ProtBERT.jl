@@ -3,17 +3,21 @@ using Pkg
 
 const ROOT = normpath(joinpath(@__DIR__, "../.."))
 const PROFILE = only(ARGS)
-PROFILE in ("cpu", "mkl", "gpu", "gpu-reference") || error("pass cpu, mkl, gpu or gpu-reference")
+PROFILE in ("cpu", "mkl", "mkl-test", "gpu", "gpu-reference") ||
+    error("pass cpu, mkl, mkl-test, gpu or gpu-reference")
 
 mktempdir() do env
-    cp(joinpath(@__DIR__, "Project.toml"), joinpath(env, "Project.toml"))
+    # The small MKL tests need neither the training dependencies nor model weights.
+    if PROFILE != "mkl-test"
+        cp(joinpath(@__DIR__, "Project.toml"), joinpath(env, "Project.toml"))
+    end
     Pkg.activate(env)
     Pkg.develop(path = ROOT)
     if PROFILE == "gpu"
         Pkg.add("CUDA")
     elseif PROFILE == "gpu-reference"
         Pkg.add(PackageSpec(name = "CUDA", version = v"6.6.0"))
-    elseif PROFILE == "mkl"
+    elseif PROFILE in ("mkl", "mkl-test")
         Pkg.add([PackageSpec(name = "MKL_jll", version = v"2022.2.0+0"),
             PackageSpec(name = "IntelOpenMP_jll", version = v"2023.2.0+0")])
     end
@@ -32,6 +36,9 @@ mktempdir() do env
     end
     cmd = addenv(cmd, "OPENBLAS_NUM_THREADS" => "4", "MKL_NUM_THREADS" => "4",
         "OMP_NUM_THREADS" => "4", "OMP_WAIT_POLICY" => "PASSIVE")
+    if PROFILE == "mkl-test"
+        return run(`$cmd $(joinpath(ROOT, "test", "mkl.jl"))`)
+    end
     run(`$cmd $(joinpath(ROOT, "test", "pretrained.jl")) $PROFILE`)
     if PROFILE != "mkl"
         run(`$cmd $(joinpath(ROOT, "test", "lux.jl")) $PROFILE`)

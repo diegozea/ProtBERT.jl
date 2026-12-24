@@ -20,6 +20,11 @@ import LuxCore
     predictions = ProtBERT.predict_masked(enc, batch; cache)
     @test getproperty.(predictions, :batch) == [1, 2]
     @test getproperty.(predictions, :residue) == [2, 1]
+    # Padding masks keys. Even the padded query still attends to the valid keys.
+    single = ProtBERT.tokenize("LQ"; masked_positions = [2])
+    @test ProtBERT.embeddings(enc, single)[:, :, 1] ≈ whole.last_hidden_state[:, 1:4, 1]
+    @test iszero(whole.attentions[2][:, :, 5, 1])
+    @test vec(sum(whole.attentions[2][:, 5, :, 1]; dims = 2)) ≈ ones(2)
     for (j, n) in enumerate(batch.lengths)
         @test hidden[j] == whole.last_hidden_state[:, 2:(n - 1), j]
         @test cropped[j] == whole.attentions[2][:, 2:(n - 1), 2:(n - 1), j]
@@ -49,6 +54,32 @@ import LuxCore
     small = ProtBERT.OutputCache(1)
     @test ProtBERT.masked_logits(enc, batch; cache = small) == before
     @test isempty(small.entries)
+
+    @testset "Caching selected layers" begin
+        # Count every retained matrix, including the embedding output (layer 0).
+        options = (; hidden_layers = (0, 1), attention_layers = (1, 2), logits = true)
+        bytes = 3 * sizeof(whole.last_hidden_state) + 2 * sizeof(whole.attentions[2]) +
+                sizeof(whole.logits)
+        exact = ProtBERT.OutputCache(bytes)
+        out = ProtBERT.encode(enc, batch; cache = exact, options...)
+        @test exact.bytes == bytes
+        @test out === ProtBERT.encode(enc, deepcopy(batch); cache = exact, options...)
+        @test out.attentions[2] == whole.attentions[2]
+        @test out.hidden_states[1] != out.hidden_states[0]
+        # Prime the cache with the original batch before varying one field at a time.
+        original = ProtBERT.masked_logits(enc, batch; cache)
+        for field in (:position_ids, :token_type_ids)
+            changed = deepcopy(batch)
+            getproperty(changed, field)[2, 1] += 1
+            @test ProtBERT.masked_logits(enc, changed; cache) != original
+            @test ProtBERT.masked_logits(enc, batch; cache) === original
+        end
+        for limit in (0, bytes - 1)
+            short = ProtBERT.OutputCache(limit)
+            @test ProtBERT.encode(enc, batch; cache = short, options...).logits == before
+            @test iszero(short.bytes)
+        end
+    end
 
     updated = deepcopy(ps)
     updated.mlm.bias[2] += 1
@@ -81,12 +112,26 @@ end
     state["bert.pooler.dense.bias"] = zeros(Float32, 4)
     state["cls.seq_relationship.weight"] = zeros(Float32, 2, 4)
     state["cls.seq_relationship.bias"] = zeros(Float32, 2)
-    inventory = IOBuffer()
-    ps = ProtBERT._convert_weights(copy(state), config, inventory)
+    ps, lines = mktempdir() do directory
+        # Exercise the actual checkpoint reader without downloading a model.
+        path = joinpath(directory, "pytorch_model.bin")
+        ProtBERT.Pickle.Torch.THsave(path, state)
+        identity = (; weights_sha256 = bytes2hex(ProtBERT.SHA.sha256(read(path))))
+        files = (; directory, identity, config)
+        inventory = joinpath(directory, "output", "parameters.tsv")
+        loaded = ProtBERT.load_parameters(files; inventory)
+        layer = ProtBERT.BertEncoder(files, 2, 1.0f-12)
+        @test first(LuxCore.setup(Xoshiro(1), layer)) == loaded
+        original = readlines(inventory)
+        # A failed second conversion must leave the previous inventory intact.
+        wrong = merge(files, (; config = merge(config, (; intermediate_size = 15))))
+        @test_throws DimensionMismatch ProtBERT.load_parameters(wrong; inventory)
+        @test readlines(inventory) == original
+        return loaded, original
+    end
     @test ps.embedding.word == transpose(word)
     @test ps.layers[1].up.weight == state["bert.encoder.layer.0.intermediate.dense.weight"]
     @test !hasproperty(ps.mlm, :decoder)
-    lines = split(chomp(String(take!(inventory))), '\n')
     @test length(lines) == length(state) + 1
     @test count(contains("tied reference"), lines) == 2
     @test count(contains("outside encoder"), lines) == 4
@@ -96,6 +141,29 @@ end
     @test_throws ArgumentError invalid("cls.predictions.decoder.bias", zeros(Float64, 30))
     @test_throws DimensionMismatch invalid("cls.predictions.decoder.weight", copy(transpose(word)))
     @test_throws ArgumentError ProtBERT._convert_weights(delete!(state, "cls.predictions.bias"), config, nothing)
+end
+
+@testset "Native archive integrity" begin
+    model_dir = joinpath(@__DIR__, "fixtures", "metadata")
+    files = ProtBERT.checkpoint_files(:prot_bert; model_dir, weights = false)
+    mktempdir() do directory
+        path = joinpath(directory, "model.jld2")
+        schema = ProtBERT.NATIVE_WEIGHT_SCHEMA
+        ProtBERT.JLD2.jldsave(path; schema = "unknown")
+        @test_throws "Unsupported native parameter schema" ProtBERT.load_parameters(path, files)
+        other = ProtBERT.checkpoint_identity(:prot_bert_bfd)
+        ProtBERT.JLD2.jldsave(path; schema, identity = other)
+        @test_throws "identity mismatch" ProtBERT.load_parameters(path, files)
+
+        # A correctly shaped table with the wrong values must fail its digest check.
+        parameters = (; embedding = (; word = zeros(Float32, 1024, 30)))
+        ProtBERT.JLD2.jldsave(path; schema, identity = files.identity, parameters)
+        @test_throws "Invalid native pretrained tensor embedding.word" ProtBERT.load_pretrained(
+            :prot_bert; model_dir, native_file = path, local_files_only = true)
+        previous = read(path)
+        @test_throws "Missing native pretrained tensor" ProtBERT.save_parameters(path, files, (;))
+        @test read(path) == previous
+    end
 end
 
 @testset "Device selection and optional backends" begin

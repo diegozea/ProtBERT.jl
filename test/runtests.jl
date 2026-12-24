@@ -344,6 +344,27 @@ end
     end
 end
 
+@testset "GELU and stable CPU softmax" begin
+    x = reshape(Float32[-8, -3, -1, 0, 0.5, 1, 3, 8], 4, 2)
+    # GELU(x) = x times the standard normal cumulative probability at x.
+    expected = x .* ProtBERT.SpecialFunctions.erfc.(-Float64.(x) ./ sqrt(2)) ./ 2
+    # GELU multiplies a probability by x. Scale its rounding error by the
+    # input, since the negative tail can be tiny even for a large input.
+    # oneDNN's vector approximation has a larger error than scalar erf.
+    unit = eps(Float32) .* abs.(x)
+    @test all(abs.(ProtBERT.activate(x) .- expected) .<= 4 .* unit)
+    @test all(abs.(ProtBERT.activate(Val(:pytorch), x) .- expected) .<= 2 .* unit)
+
+    # A naive exponentiation overflows in one column and underflows in the other.
+    for n in (1, 15, 16, 17, 30, 65)
+        scores = Float32.(1:n) .+ Float32[1000 -1000]
+        probs = ProtBERT.softmax_columns!(copy(scores))
+        expected = exp.(Float64.(1:n) .- n)
+        expected ./= sum(expected)
+        @test all(isapprox.(probs, expected; atol = 1e-8, rtol = 2e-6))
+    end
+end
+
 @testset "CPU LayerNorm chunks and softmax boundaries" begin
     # Each lane receives 16 copies per chunk, so both population moments
     # can be derived exactly without another floating-point reduction.
@@ -387,4 +408,5 @@ end
 
 include("inference.jl")
 include("training.jl")
+include("accelerator.jl")
 include("quality.jl")

@@ -37,7 +37,8 @@ if GPU
     @testset "CUDA channel sums" begin
         # A pack can hold four values even when the input has fewer channels.
         # Small integers keep the expected sum exact for either reduction order.
-        for shape in ((4, 1), (4, 2), (4, 3, 2), (129, 7), (17, 8, 3))
+        # The long, odd-sized column splits one sum across several blocks.
+        for shape in ((4, 1), (4, 2), (4, 3, 2), (129, 7), (17, 8, 3), (131073, 3))
             x = reshape(Float32.(mod.(1:prod(shape), 17) .- 8), shape)
             expected = vec(sum(x; dims = (1, 3)))
             device_x = CUDA.CuArray(x)
@@ -46,6 +47,39 @@ if GPU
                 @test result isa CUDA.CuVector{Float32}
                 @test Array(result) == expected
             end
+        end
+        @test_throws DimensionMismatch ProtBERT.cuda_channel_sum(CUDA.zeros(Float32, 0, 3))
+        @test_throws DimensionMismatch ProtBERT.cuda_channel_sum(CUDA.zeros(Float32, 3))
+    end
+
+    @testset "CUDA projections without fusion" begin
+        # A device with cuBLASLt may never need the two-step fallback during inference.
+        ext = Base.get_extension(ProtBERT, :ProtBERTCUDAExt)
+        w = reshape(Float32.(1:12), 3, 4)
+        x = reshape(Float32.(-4:3), 4, 2)
+        b = Float32[2, -1, 0]
+        for trans in (false, true)
+            weight = CUDA.CuArray(trans ? permutedims(w) : w)
+            y = ext.fallback_affine(CUDA.CuArray(x), weight, CUDA.CuArray(b), trans)
+            @test Array(y) == w * x .+ b
+        end
+        @test Array(ProtBERT.bias_gradient(CUDA.CuArray(x))) == vec(sum(x; dims = 2))
+        @test Array(ProtBERT.inner_bias(CUDA.CuArray(x))) == vec(sum(x; dims = 1))
+    end
+
+    @testset "CUDA LayerNorm gradients across the 128-token boundary" begin
+        # Each token has zero mean and unit variance. With dy = x, the
+        # gradient through normalization cancels and only the affine terms remain.
+        p = (weight = CUDA.ones(Float32, 1024), bias = CUDA.zeros(Float32, 1024))
+        column = repeat(Float32[-1, 1], 512)
+        for n in (127, 129)
+            x = CUDA.CuArray(repeat(column, 1, n))
+            y, tape = ProtBERT.norm_step(x, p, 1.0f-12, Val(true))
+            @test y == x
+            dx, grad = ProtBERT.norm_gradient!(copy(x), p, tape)
+            @test iszero(Array(dx))
+            @test Array(grad.weight) == fill(Float32(n), 1024)
+            @test Array(grad.bias) == n .* column
         end
     end
 end
@@ -92,8 +126,13 @@ function check_single(enc, ref)
     @test enc.files.identity.weights_sha256 == ref["weights_sha256"]
     batch = ProtBERT.tokenize(ref["sequence"]; masked_positions = ref["mask"])
     @test vec(batch.input_ids) == ref["input_ids"]
-    out = ProtBERT.encode(
-        enc, batch; hidden_layers = (0, 1), attention_layers = (30,), logits = true)
+    cache = ProtBERT.OutputCache(1 << 20)
+    options = (; hidden_layers = (0, 1), attention_layers = (30,), logits = true, cache)
+    out = ProtBERT.encode(enc, batch; options...)
+    @test out === ProtBERT.encode(enc, batch; options...)
+    attention = ProtBERT.attentions(enc, batch; cache)
+    @test attention === ProtBERT.attentions(enc, batch; cache)
+    @test attention == out.attentions[30]
     if GPU
         @test out.logits isa CUDA.CuArray{Float32}
         @test out.last_hidden_state isa CUDA.CuArray{Float32}
@@ -148,6 +187,9 @@ end
             gpu_math = GPU_REFERENCE ? :pytorch : :native)
         if GPU
             info = ProtBERT.numerical_profile(enc)
+            dev = ProtBERT.MLDataDevices.get_device(enc.parameters.embedding.word)
+            @test ProtBERT.device_transfer(dev) === dev
+            @test ProtBERT.on_device(CUDA.device, dev) == CUDA.device()
             @test info.projection_layout == layout
             @test info.gpu_math === (GPU_REFERENCE ? :pytorch : :native)
             @test info.compiler == string(CUDA.compiler_version())

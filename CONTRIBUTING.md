@@ -12,8 +12,12 @@ Use public or synthetic inputs and leave model files out of the report.
 julia --project=. -e 'using Pkg; Pkg.instantiate(); Pkg.test(; coverage=true)'
 ```
 
-The ordinary suite uses local fixtures and runs Aqua and ExplicitImports.
+The ordinary suite uses local fixtures, tests portable kernels on the CPU
+and runs Aqua and ExplicitImports. It needs no model downloads or GPU.
 For a quick run without coverage, use `Pkg.test()` in the package environment.
+On x86-64 Linux, CI also checks the optional MKL extension in a temporary
+environment. To run that check locally, use
+`julia --startup-file=no test/integration/run.jl mkl-test`.
 The [pretrained checks](#check-the-original-models) use the original weights
 and [independent CPU and GPU results](test/fixtures/pretrained/README.md).
 
