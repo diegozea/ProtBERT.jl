@@ -1,12 +1,17 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 - 2026-12-24
+
+The first release of ProtBERT.jl brings the original ProtBert-BFD and
+ProtBERT models to Julia. Inference and training run without Python.
 
 ### Added
 
 - Native Lux layers for both Rostlab checkpoints. Run batched inference,
-  extract embeddings and attention, predict masked residues or fine-tune
-  on a CPU or NVIDIA GPU.
+  extract embeddings and attention, or predict masked residues on a CPU
+  or NVIDIA GPU.
+- Train from scratch or fine-tune the full model or just the masked
+  residue prediction head.
 - Verified Hub downloads, offline loading and portable JLD2 parameter files.
   [Checkpoint metadata](data/README.md) includes file hashes and the
   mapping from the original weights to the Julia arrays.
@@ -19,6 +24,9 @@
   and [third-party notices](THIRD_PARTY_NOTICES.md).
 - A [GitHub citation](CITATION.cff) for the software with a separate
   reference to the original ProtTrans paper.
+- Offline tests for checkpoint integrity, caching, attention and training
+  gradients. Linux CI also tests the optional MKL extension. Separate
+  pretrained checks compare CPU and CUDA outputs with PyTorch results.
 - GitHub Actions for tests, coverage, formatting, citation checks and
   documentation. Codecov and Coveralls receive the combined results from
   all operating systems and Julia versions in the test matrix.

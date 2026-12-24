@@ -1,7 +1,8 @@
 cff-version: 1.2.0
 type: software
 title: ProtBERT.jl
-version: "0.1.0-DEV"
+version: "0.1.0"
+repository-code: "https://github.com/diegozea/ProtBERT.jl"
 message: >-
   Please cite this Julia software and the ProtTrans paper for the original
   ProtBERT models.
