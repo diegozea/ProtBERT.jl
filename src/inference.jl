@@ -228,17 +228,13 @@ function numerical_profile(enc::Pretrained)
     return merge(common, (; device = string(dev)))
 end
 
-# Julia 1.13 recreates the BLAS config and its thousands of symbol names
-# on every call. Capture just the two Float32 multiply targets used by the
-# CPU encoder. These addresses are only meaningful inside this process.
-@static if VERSION < v"1.13.0-DEV"
-    blas_identity() = LinearAlgebra.BLAS.get_config()
-else
-    function blas_identity()
-        abi = sizeof(LinearAlgebra.BlasInt) == 8 ? :ilp64 : :lp64
-        return (LinearAlgebra.BLAS.lbt_get_forward("sgemm_", abi),
-            LinearAlgebra.BLAS.lbt_get_forward("sgemv_", abi))
-    end
+# BLAS.get_config() can return a fresh object on every call, even on Julia 1.10.
+# For this in-memory cache, identify the two Float32 multiplication routines
+# by their addresses. Switching BLAS providers then changes the key.
+function blas_identity()
+    abi = sizeof(LinearAlgebra.BlasInt) == 8 ? :ilp64 : :lp64
+    return (LinearAlgebra.BLAS.lbt_get_forward("sgemm_", abi),
+        LinearAlgebra.BLAS.lbt_get_forward("sgemv_", abi))
 end
 
 # The same letters can give different results with different

@@ -25,6 +25,8 @@
 
 ### Fixed
 
+- Repeated CPU requests now reuse cached outputs on Julia 1.10.14, where
+  reading the BLAS configuration returns a new object each time.
 - CUDA gradient reductions could fail for inputs with one to three channels
   when the kernel read four values at a time.
 - CUDA.jl 5 and 6 now release cuBLASLt handles using the context API
