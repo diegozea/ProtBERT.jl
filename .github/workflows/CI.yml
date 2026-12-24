@@ -52,12 +52,60 @@ jobs:
           name: coverage-${{ matrix.os }}-${{ matrix.julia }}
           path: lcov.info
           if-no-files-found: error
-      - uses: codecov/codecov-action@v7
-        if: vars.CODECOV == 'true'
+
+  coverage:
+    name: Coverage
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write # Codecov authenticates this job through GitHub OIDC.
+    steps:
+      - uses: actions/checkout@v6
         with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: coverage-*
+          path: reports
+      - uses: julia-actions/setup-julia@v3
+        with:
+          version: '1.12'
+      - name: Merge coverage across Julia versions and operating systems
+        shell: julia --startup-file=no --color=yes {0}
+        run: |
+          using Pkg
+          Pkg.activate(; temp=true)
+          Pkg.add("CoverageTools")
+          using CoverageTools
+          reports = LCOV.readfolder("reports")
+          for file in reports
+              # Windows and Unix must agree on the name of each source file.
+              file.filename = replace(file.filename, '\\' => '/')
+          end
+          merged = merge_coverage_counts(reports)
+          covered, total = get_summary(merged)
+          total > 0 || error("No executable lines in the coverage reports")
+          LCOV.writefile("lcov.info", merged)
+          open(ENV["GITHUB_STEP_SUMMARY"], "a") do io
+              percent = round(100 * covered / total; digits=1)
+              println(io, "**Line coverage** $percent% ($covered of $total lines in `src/` and `ext/`)")
+          end
+      - uses: actions/upload-artifact@v7
+        with:
+          name: combined-coverage
+          path: lcov.info
+          if-no-files-found: error
+      - uses: coverallsapp/github-action@v2
+        with:
+          file: lcov.info
+          fail-on-error: false
+      - uses: codecov/codecov-action@v7
+        with:
+          use_oidc: true
           files: lcov.info
-          flags: ${{ matrix.os }}-${{ matrix.julia }}
-          token: ${{ secrets.CODECOV_TOKEN }}
+          disable_search: true
           fail_ci_if_error: false
 
   format:

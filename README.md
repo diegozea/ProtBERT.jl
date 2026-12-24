@@ -4,6 +4,9 @@
 [![Active project](https://www.repostatus.org/badges/latest/active.svg)](https://www.repostatus.org/#active)
 [![Stable documentation](https://img.shields.io/badge/docs-stable-blue.svg)](https://diegozea.github.io/ProtBERT.jl/stable/)
 [![Development documentation](https://img.shields.io/badge/docs-dev-blue.svg)](https://diegozea.github.io/ProtBERT.jl/dev/)
+[![CI](https://github.com/diegozea/ProtBERT.jl/actions/workflows/CI.yml/badge.svg?branch=main)](https://github.com/diegozea/ProtBERT.jl/actions/workflows/CI.yml?query=branch%3Amain)
+[![Codecov](https://codecov.io/gh/diegozea/ProtBERT.jl/branch/main/graph/badge.svg)](https://codecov.io/gh/diegozea/ProtBERT.jl)
+[![Coveralls](https://coveralls.io/repos/github/diegozea/ProtBERT.jl/badge.svg?branch=main)](https://coveralls.io/github/diegozea/ProtBERT.jl?branch=main)
 [![Tested with Aqua.jl](https://juliatesting.github.io/Aqua.jl/dev/assets/badge.svg)](https://github.com/JuliaTesting/Aqua.jl)
 <!-- badges: end -->
 

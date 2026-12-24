@@ -20,7 +20,9 @@
 - A [GitHub citation](CITATION.cff) for the software with a separate
   reference to the original ProtTrans paper.
 - GitHub Actions for tests, coverage, formatting, citation checks and
-  documentation. Pull requests compare [CPU benchmarks](benchmark/README.md)
+  documentation. Codecov and Coveralls receive the combined results from
+  all operating systems and Julia versions in the test matrix.
+  Pull requests compare [CPU benchmarks](benchmark/README.md)
   with the base commit. The pretrained workflow also times both full models.
 
 ### Fixed

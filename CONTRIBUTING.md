@@ -117,8 +117,14 @@ and report loading and first-call compilation separately.
 
 - [CI](.github/workflows/CI.yml) checks the minimum Julia version on Linux,
   stable Julia on Linux, macOS and Windows, formatting, citation metadata
-  and the manual. Each test job saves an LCOV report. Set `CODECOV=true`
-  and configure `CODECOV_TOKEN` to enable uploads.
+  and the manual. Each test job saves an LCOV report.
+- **Coverage** combines the test reports for `src/` and `ext/` across
+  platforms. The job summary shows line coverage. Download the
+  `combined-coverage` artifact for the merged `lcov.info` file.
+  [Codecov](https://codecov.io/gh/diegozea/ProtBERT.jl) uses GitHub OIDC
+  and [Coveralls](https://coveralls.io/github/diegozea/ProtBERT.jl) uses
+  GitHub's built-in token. Contributors need no upload secrets.
+  The README badges track `main`. Pretrained checks report coverage separately.
 - On pull requests, AirspeedVelocity compares CPU time and allocations
   with the base commit. Open the **CPU benchmarks** job summary for the
   results. The job needs no weights or write access.
