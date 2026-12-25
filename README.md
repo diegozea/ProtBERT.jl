@@ -10,7 +10,7 @@
 [![Tested with Aqua.jl](https://juliatesting.github.io/Aqua.jl/dev/assets/badge.svg)](https://github.com/JuliaTesting/Aqua.jl)
 <!-- badges: end -->
 
-This is a pure Julia implementation of ProtBERT. ProtBERT.jl predicts a 
+This is a pure Julia implementation of ProtBERT. It predicts a 
 masked amino acid from its surrounding sequence. It also returns 
 **embeddings**, vectors that describe each residue in context, and 
 **attention**, the weight each position gives to every other position.
