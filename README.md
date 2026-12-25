@@ -10,10 +10,10 @@
 [![Tested with Aqua.jl](https://juliatesting.github.io/Aqua.jl/dev/assets/badge.svg)](https://github.com/JuliaTesting/Aqua.jl)
 <!-- badges: end -->
 
-ProtBERT.jl predicts a masked amino acid from its surrounding sequence.
-It also returns **embeddings**, vectors that describe each residue in
-context, and **attention**, the weight each position gives to every other
-position.
+This is a pure Julia implementation of ProtBERT. ProtBERT.jl predicts a 
+masked amino acid from its surrounding sequence. It also returns 
+**embeddings**, vectors that describe each residue in context, and 
+**attention**, the weight each position gives to every other position.
 
 The original [ProtBert-BFD](https://huggingface.co/Rostlab/prot_bert_bfd/tree/6c5c8a55a52ff08a664dfd584aa1773f125a0487)
 and [ProtBERT](https://huggingface.co/Rostlab/prot_bert/tree/7a894481acdc12202f0a415dd567f6cfdb698908)
