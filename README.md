@@ -29,7 +29,14 @@ You can train or fine-tune the full model or just the prediction head.
 
 ## Start on the CPU
 
-Use Julia 1.10 or later. From the package directory, run
+In Julia 1.10 or later, install ProtBERT from the General registry.
+
+```julia
+using Pkg
+Pkg.add("ProtBERT")
+```
+
+For local development, run these commands from the package directory instead.
 
 ```sh
 julia --project=. -e 'using Pkg; Pkg.instantiate()'
