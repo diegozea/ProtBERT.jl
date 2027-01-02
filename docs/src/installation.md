@@ -1,9 +1,18 @@
 # Installation and weights
 
+## From the General registry
+
+Start Julia 1.10 or later in your project environment and run
+
+```julia
+using Pkg
+Pkg.add("ProtBERT")
+```
+
 ## From a local checkout
 
-Use Julia 1.10 or later. In the directory containing the package's
-`Project.toml`, run
+For local development, run these commands in the directory containing
+the package's `Project.toml`.
 
 ```sh
 julia --project=. -e 'using Pkg; Pkg.instantiate()'
